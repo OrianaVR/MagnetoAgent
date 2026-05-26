@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Magneto Agent — Agente de Seguimiento</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --negro:#0a0a0a; --naranja:#FF4C00; --blanco:#FAFAF8; --gris:#161616; --gris2:#1f1f1f; --gris3:#2a2a2a; --texto-muted:#888; --azul:#3B82F6; --verde:#22C55E; --amarillo:#EAB308; --rojo:#EF4444; --morado:#A855F7; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--negro); color:var(--blanco); font-family:'DM Sans',sans-serif; min-height:100vh; }
+  .bg-grid { position:fixed; inset:0; z-index:0; pointer-events:none; background-image:linear-gradient(rgba(255,76,0,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,76,0,0.03) 1px,transparent 1px); background-size:48px 48px; }
+  nav { position:sticky; top:0; z-index:10; background:rgba(10,10,10,0.9); backdrop-filter:blur(12px); border-bottom:1px solid rgba(255,255,255,0.05); padding:0 40px; height:56px; display:flex; align-items:center; justify-content:space-between; }
+  .logo { font-family:'Syne',sans-serif; font-weight:800; font-size:18px; text-decoration:none; color:var(--blanco); }
+  .logo span { color:var(--naranja); }
+  .nav-right { display:flex; align-items:center; gap:24px; }
+  .nav-link { font-size:13px; color:var(--texto-muted); text-decoration:none; transition:color .2s; }
+  .nav-link:hover { color:var(--blanco); }
+  .btn-logout { font-size:12px; color:var(--texto-muted); background:var(--gris2); border:1px solid rgba(255,255,255,0.06); border-radius:2px; padding:6px 14px; cursor:pointer; }
+  main { position:relative; z-index:1; max-width:1000px; margin:0 auto; padding:48px 40px; }
+  .back-link { display:inline-flex; align-items:center; gap:8px; font-size:13px; color:var(--texto-muted); text-decoration:none; margin-bottom:32px; transition:color .2s; }
+  .back-link:hover { color:var(--blanco); }
+  .page-header { margin-bottom:40px; }
+  .page-header h1 { font-family:'Syne',sans-serif; font-size:28px; font-weight:700; letter-spacing:-0.5px; margin-bottom:6px; }
+  .page-header p { font-size:14px; color:var(--texto-muted); }
+  .acento { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:10px; }
+  .panel { background:var(--gris); border:1px solid rgba(255,255,255,0.05); border-radius:2px; padding:28px; margin-bottom:20px; }
+  .panel-title { font-family:'Syne',sans-serif; font-size:13px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--texto-muted); margin-bottom:20px; }
+  .selector-row { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  select { background:var(--gris2); border:1px solid rgba(255,255,255,0.08); border-radius:2px; padding:10px 16px; color:var(--blanco); font-family:'DM Sans',sans-serif; font-size:14px; outline:none; cursor:pointer; min-width:240px; }
+  .btn-ejecutar { background:var(--morado); border:none; border-radius:2px; padding:10px 24px; color:white; font-family:'Syne',sans-serif; font-size:13px; font-weight:700; cursor:pointer; transition:all .2s; }
+  .btn-ejecutar:hover { opacity:.85; }
+  .btn-ejecutar:disabled { opacity:.4; cursor:not-allowed; }
+  .resultado { display:none; animation:fadeIn .4s ease both; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+  .resultado.visible { display:block; }
+  .stats-row { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:20px; }
+  .stat-card { background:var(--gris2); border:1px solid rgba(255,255,255,0.05); border-radius:2px; padding:20px 24px; }
+  .stat-num { font-family:'Syne',sans-serif; font-size:32px; font-weight:800; line-height:1; margin-bottom:6px; }
+  .stat-lbl { font-size:11px; color:var(--texto-muted); text-transform:uppercase; letter-spacing:.06em; }
+  .alerta-item { background:rgba(239,68,68,0.06); border:1px solid rgba(239,68,68,0.2); border-radius:2px; padding:20px 24px; margin-bottom:12px; }
+  .alerta-item h4 { font-family:'Syne',sans-serif; font-size:14px; font-weight:600; margin-bottom:4px; color:var(--rojo); }
+  .alerta-item p { font-size:12px; color:var(--texto-muted); margin-bottom:8px; }
+  .urgencia-alta   { background:rgba(239,68,68,.12);  color:#EF4444; }
+  .urgencia-media  { background:rgba(234,179,8,.12);  color:#EAB308; }
+  .urgencia-badge { font-size:10px; padding:3px 10px; border-radius:20px; font-weight:500; }
+  .aldia-item { background:var(--gris2); border:1px solid rgba(255,255,255,0.05); border-radius:2px; padding:16px 20px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; }
+  .aldia-item p { font-size:13px; }
+  .aldia-item span { font-size:12px; color:var(--texto-muted); }
+  .rec-item { display:flex; align-items:flex-start; gap:10px; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.04); font-size:13px; color:var(--texto-muted); line-height:1.6; }
+  .rec-item:last-child { border-bottom:none; }
+  .rec-dot { width:6px; height:6px; background:var(--morado); border-radius:50%; margin-top:6px; flex-shrink:0; }
+  .motivo-box { background:var(--gris2); border-left:3px solid var(--morado); padding:16px 20px; }
+  .motivo-box p { font-size:13px; color:var(--texto-muted); line-height:1.7; }
+  .evaluacion-box { background:var(--gris2); border-left:3px solid var(--morado); padding:16px 20px; }
+  .evaluacion-box p { font-size:13px; line-height:1.7; }
+  .spinner { display:inline-block; width:16px; height:16px; border:2px solid rgba(255,255,255,0.2); border-top-color:white; border-radius:50%; animation:spin .6s linear infinite; margin-right:8px; vertical-align:middle; }
+  @keyframes spin { to{transform:rotate(360deg)} }
+  .empty-state { font-size:13px; color:var(--texto-muted); padding:8px 0; }
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<nav>
+  <a href="/dashboard" class="logo">Magneto<span>Agent</span></a>
+  <div class="nav-right">
+    <a href="/dashboard" class="nav-link">Dashboard</a>
+    <a href="/trazabilidad" class="nav-link">Trazabilidad</a>
+    <button class="btn-logout" onclick="logout()">Cerrar sesión</button>
+  </div>
+</nav>
+<main>
+  <a href="/dashboard" class="back-link">← Volver al dashboard</a>
+  <div class="page-header">
+    <h1><span class="acento" style="background:var(--morado)"></span>Agente de Seguimiento</h1>
+    <p>Revisa el estado de las postulaciones activas y genera alertas si llevan más de 5 días sin respuesta.</p>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Seleccionar candidato y ejecutar</div>
+    <div class="selector-row">
+      <select id="candidato-select"><option value="">Cargando candidatos...</option></select>
+      <button class="btn-ejecutar" id="btn-ejecutar" onclick="ejecutar()" disabled>Revisar seguimiento</button>
+    </div>
+  </div>
+
+  <div class="resultado" id="resultado">
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-num" id="res-alertas" style="color:var(--rojo)">—</div>
+        <div class="stat-lbl">Alertas generadas</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="res-aldia" style="color:var(--verde)">—</div>
+        <div class="stat-lbl">Al día</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="res-confianza" style="color:var(--morado)">—</div>
+        <div class="stat-lbl">Confianza del agente</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Alertas que requieren atención</div>
+      <div id="res-alertas-list"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Postulaciones en seguimiento normal</div>
+      <div id="res-aldia-list"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Recomendaciones del agente</div>
+      <div id="res-recomendaciones"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Por qué tomó esta decisión</div>
+      <div class="motivo-box"><p id="res-motivo">—</p></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Evaluación de la calidad de la decisión</div>
+      <div class="evaluacion-box" id="evaluacion-box"><p id="res-evaluacion">—</p></div>
+    </div>
+  </div>
+</main>
+
+<script>
+  if (!localStorage.getItem('magneto_auth')) window.location.href = '/';
+  function logout() { localStorage.removeItem('magneto_auth'); window.location.href = '/'; }
+
+  async function cargarCandidatos() {
+    const data = await fetch('/api/candidatos/').then(r => r.json());
+    const sel = document.getElementById('candidato-select');
+    sel.innerHTML = '<option value="">Seleccionar candidato...</option>';
+    data.forEach(c => { sel.innerHTML += `<option value="${c.id}">${c.nombre} — ${c.cargo_deseado}</option>`; });
+    sel.addEventListener('change', () => { document.getElementById('btn-ejecutar').disabled = !sel.value; });
+    document.getElementById('btn-ejecutar').disabled = false;
+  }
+
+  async function ejecutar() {
+    const id = document.getElementById('candidato-select').value;
+    if (!id) return;
+    const btn = document.getElementById('btn-ejecutar');
+    btn.innerHTML = '<span class="spinner"></span>Revisando...';
+    btn.disabled = true;
+
+    try {
+      const data = await fetch(`/api/agentes/seguimiento/${id}`, { method: 'POST' }).then(r => r.json());
+
+      document.getElementById('res-alertas').textContent   = data.alertas.length;
+      document.getElementById('res-aldia').textContent     = data.al_dia.length;
+      document.getElementById('res-confianza').textContent = data.confianza + '%';
+      document.getElementById('res-motivo').textContent    = data.motivo;
+      document.getElementById('res-evaluacion').textContent= data.evaluacion;
+
+      const colores = { 'Óptima':'var(--verde)', 'Aceptable':'var(--amarillo)', 'Revisar':'var(--rojo)' };
+      document.getElementById('evaluacion-box').style.borderLeftColor = colores[data.calidad] || 'var(--morado)';
+
+      const aEl = document.getElementById('res-alertas-list');
+      aEl.innerHTML = data.alertas.length === 0
+        ? '<p class="empty-state">Sin alertas. Todas las postulaciones están dentro del tiempo esperado.</p>'
+        : data.alertas.map(a => `
+          <div class="alerta-item">
+            <h4>${a.vacante} — ${a.empresa}</h4>
+            <p>${a.alerta}</p>
+            <span class="urgencia-badge urgencia-${a.urgencia}">${a.urgencia === 'alta' ? 'Urgente' : 'Media prioridad'}</span>
+          </div>`).join('');
+
+      const dEl = document.getElementById('res-aldia-list');
+      dEl.innerHTML = data.al_dia.length === 0
+        ? '<p class="empty-state">No hay postulaciones en seguimiento normal.</p>'
+        : data.al_dia.map(d => `
+          <div class="aldia-item">
+            <p>${d.vacante} — ${d.empresa}</p>
+            <span>${d.estado} (${d.dias} día${d.dias !== 1 ? 's' : ''})</span>
+          </div>`).join('');
+
+      const rEl = document.getElementById('res-recomendaciones');
+      rEl.innerHTML = (data.recomendaciones || []).map(r => `
+        <div class="rec-item"><div class="rec-dot"></div><span>${r}</span></div>`).join('');
+
+      document.getElementById('resultado').classList.add('visible');
+    } catch(e) {
+      alert('Error ejecutando el agente.'); console.error(e);
+    } finally {
+      btn.innerHTML = 'Revisar seguimiento';
+      btn.disabled = false;
+    }
+  }
+
+  cargarCandidatos();
+</script>
+</body>
+</html>

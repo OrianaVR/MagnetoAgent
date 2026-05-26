@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Magneto Empleos — Dashboard Reclutador</title>
+<script src="/static/theme.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0a;--nav:rgba(10,10,10,.96);--card:#141414;--card2:#1c1c1c;--card3:#252525;--bdr:rgba(255,255,255,.06);--bdr-s:rgba(255,255,255,.13);--txt:#F0F2F8;--txt2:#888;--txt3:#4a4a4a;--grid-c:rgba(0,196,106,.025);--green:#00C46A;--green-dk:#009E55;--green-10:rgba(0,196,106,.1);--green-20:rgba(0,196,106,.18);--green-30:rgba(0,196,106,.28);--azul:#3B82F6;--amarillo:#EAB308;--rojo:#EF4444;--morado:#A855F7;--verde:#22C55E;}
+*{margin:0;padding:0;box-sizing:border-box;transition:background-color .22s,color .22s,border-color .22s;}
+body{background:var(--bg);color:var(--txt);font-family:'DM Sans',sans-serif;min-height:100vh;}
+.bg-grid{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(var(--grid-c) 1px,transparent 1px),linear-gradient(90deg,var(--grid-c) 1px,transparent 1px);background-size:48px 48px;}
+nav{position:sticky;top:0;z-index:200;background:var(--nav);backdrop-filter:blur(14px);border-bottom:1px solid var(--bdr);padding:0 36px;height:56px;display:flex;align-items:center;justify-content:space-between;}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:18px;text-decoration:none;color:var(--txt);display:flex;align-items:center;gap:8px;}
+.logo-dot{width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,var(--green),var(--green-dk));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;}
+.logo span{color:var(--green);}
+.nav-tabs{display:flex;align-items:center;gap:3px;}
+.nav-tab{font-size:13px;color:var(--txt2);padding:6px 14px;border-radius:8px;cursor:pointer;transition:all .15s;border:none;background:none;font-family:'DM Sans',sans-serif;}
+.nav-tab:hover{background:var(--card2);color:var(--txt);}
+.nav-tab.on{background:var(--green-10);color:var(--green);font-weight:600;}
+.nav-right{display:flex;align-items:center;gap:9px;}
+.theme-btn{width:32px;height:32px;border-radius:8px;background:var(--card2);border:1px solid var(--bdr-s);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;transition:all .2s;color:var(--txt2);}
+.theme-btn:hover{border-color:var(--green);}
+.usr-chip{display:flex;align-items:center;gap:7px;background:var(--card2);border:1px solid var(--bdr-s);border-radius:8px;padding:5px 11px;font-size:12px;color:var(--txt2);}
+.usr-dot{width:6px;height:6px;border-radius:50%;background:var(--green);}
+.btn-out{font-size:12px;color:var(--txt2);background:var(--card2);border:1px solid var(--bdr);border-radius:8px;padding:6px 14px;cursor:pointer;transition:all .2s;}
+.btn-out:hover{color:var(--txt);border-color:var(--bdr-s);}
+
+/* LAYOUT */
+.layout{display:grid;grid-template-columns:200px 1fr;min-height:calc(100vh - 56px);position:relative;z-index:1;}
+.sidebar{background:var(--card);border-right:1px solid var(--bdr);padding:16px 10px;display:flex;flex-direction:column;gap:2px;}
+.sb-sec{font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--txt3);padding:0 9px;margin:12px 0 3px;}
+.sb-sec:first-child{margin-top:0;}
+.sbi{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;color:var(--txt2);border:1px solid transparent;transition:all .15s;text-decoration:none;user-select:none;}
+.sbi:hover{background:var(--card2);color:var(--txt);}
+.sbi.on{background:var(--green-10);color:var(--green);border-color:var(--green-20);font-weight:600;}
+.sbi-ic{font-size:15px;flex-shrink:0;}
+.sbd{margin-left:auto;background:var(--green);color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:99px;}
+
+main{padding:32px 36px;overflow-y:auto;}
+.view{display:none;}.view.on{display:block;animation:up .2s ease;}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:10px;}
+.ph-tit{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;letter-spacing:-.5px;margin-bottom:3px;}
+.ph-sub{font-size:12.5px;color:var(--txt2);}
+
+/* STATS */
+.stats4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px;}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px;}
+.stat{background:var(--card);border:1px solid var(--bdr);border-radius:9px;padding:16px 18px;}
+.stat-n{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;margin-bottom:2px;}
+.stat-l{font-size:11px;color:var(--txt2);}
+
+/* AGENTES GRID */
+.agentes{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:22px;}
+.ac{background:var(--card);border:1px solid var(--bdr);border-radius:10px;padding:22px;cursor:pointer;transition:all .2s;text-decoration:none;color:inherit;display:block;position:relative;overflow:hidden;}
+.ac::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;transition:opacity .2s;}
+.ac:hover{border-color:var(--bdr-s);transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,0,0,.3);}
+.ac.perfil::before{background:var(--azul);}
+.ac.vacantes::before{background:var(--verde);}
+.ac.postulacion::before{background:var(--amarillo);}
+.ac.seguimiento::before{background:var(--morado);}
+.ac-nom{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:4px;}
+.ac-desc{font-size:11.5px;color:var(--txt2);line-height:1.5;}
+.ac-arr{position:absolute;bottom:18px;right:18px;font-size:16px;color:var(--txt3);transition:all .2s;}
+.ac:hover .ac-arr{color:var(--green);transform:translate(2px,-2px);}
+.badge{font-size:10px;padding:3px 10px;border-radius:99px;font-weight:600;display:inline-flex;margin-top:10px;}
+.b-ok{background:rgba(34,197,94,.1);color:var(--verde);}
+.b-wait{background:rgba(234,179,8,.1);color:var(--amarillo);}
+
+/* CARD */
+.card{background:var(--card);border:1px solid var(--bdr);border-radius:10px;padding:18px;margin-bottom:13px;}
+.chd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.ctit{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;}
+.cdot{width:6px;height:6px;border-radius:50%;background:var(--green);}
+.btn{border:none;border-radius:8px;padding:8px 14px;font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:5px;}
+.btn-g{background:var(--green);color:#fff;}.btn-g:hover{background:var(--green-dk);}
+.btn-o{background:var(--card2);color:var(--txt2);border:1px solid var(--bdr-s);}.btn-o:hover{color:var(--txt);}
+
+/* CANDIDATOS TABLE */
+.cand-tabla{width:100%;border-collapse:collapse;}
+.cand-tabla th{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--txt3);padding:8px 12px;text-align:left;border-bottom:1px solid var(--bdr);}
+.cand-tabla td{padding:12px;font-size:12.5px;border-bottom:1px solid var(--bdr);vertical-align:middle;}
+.cand-tabla tr:last-child td{border-bottom:none;}
+.cand-tabla tr:hover td{background:var(--card2);}
+.run-chip{background:var(--green);color:#fff;border:none;border-radius:6px;padding:5px 11px;font-size:11px;font-weight:600;cursor:pointer;transition:all .15s;}
+.run-chip:hover{background:var(--green-dk);}
+.run-chip:disabled{opacity:.4;cursor:not-allowed;}
+.sc-badge{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;}
+
+/* FLUJO LANGGRAPH */
+.lgp{background:var(--card);border:1px solid var(--bdr);border-radius:10px;padding:18px;margin-bottom:13px;}
+.lghd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.lgt{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;display:flex;align-items:center;gap:7px;}
+.lg-badge{background:rgba(168,85,247,.1);color:var(--morado);border:1px solid rgba(168,85,247,.2);border-radius:99px;padding:2px 9px;font-size:11px;font-weight:700;}
+.lg-flow{display:flex;align-items:flex-start;gap:0;overflow-x:auto;padding-bottom:6px;}
+.lgn{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:84px;padding:11px 5px;border-radius:9px;border:1.5px solid var(--bdr-s);background:var(--card2);flex-shrink:0;transition:all .3s;position:relative;}
+.lgn.clickable{cursor:pointer;}.lgn.clickable:hover{border-color:rgba(0,196,106,.3);}
+.lgn.running{border-color:var(--amarillo);background:rgba(234,179,8,.06);animation:pulse 1.2s infinite;}
+.lgn.done{border-color:var(--green);background:var(--green-10);}
+.lgn.error{border-color:var(--rojo);background:rgba(239,68,68,.06);}
+.lgn.stopped{opacity:.4;}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(234,179,8,.3)}50%{box-shadow:0 0 0 6px rgba(234,179,8,0)}}
+.lgn-ic{font-size:20px;}
+.lgn-nm{font-size:9px;font-weight:700;color:var(--txt2);text-align:center;line-height:1.3;}
+.lgn-st{font-size:8.5px;font-weight:700;padding:2px 6px;border-radius:99px;background:var(--card3);color:var(--txt3);white-space:nowrap;}
+.lgn.done .lgn-st{background:var(--green);color:#fff;}
+.lgn.running .lgn-st{background:var(--amarillo);color:#000;}
+.lgn.error .lgn-st{background:var(--rojo);color:#fff;}
+.lg-arr{color:var(--txt3);font-size:13px;padding:0 2px;flex-shrink:0;margin-top:20px;}
+.run-btn{width:100%;padding:12px;background:linear-gradient(135deg,var(--green),var(--green-dk));border:none;border-radius:9px;font-family:'Syne',sans-serif;font-size:13.5px;font-weight:700;color:#fff;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 4px 16px rgba(0,196,106,.15);}
+.run-btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,196,106,.2);}
+.run-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+
+/* TRAZABILIDAD */
+.tr-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.tr-fil{background:var(--card2);border:1px solid var(--bdr-s);border-radius:99px;padding:5px 13px;font-size:11.5px;font-weight:600;color:var(--txt2);cursor:pointer;transition:all .15s;}
+.tr-fil:hover,.tr-fil.on{background:var(--green-10);border-color:var(--green-20);color:var(--green);}
+.tr-row{display:grid;grid-template-columns:70px 130px 110px 1fr 90px;gap:10px;padding:12px;border-bottom:1px solid var(--bdr);align-items:center;cursor:pointer;transition:background .15s;}
+.tr-row:hover{background:var(--card2);}
+.tr-row:last-child{border-bottom:none;}
+.tr-hdr{display:grid;grid-template-columns:70px 130px 110px 1fr 90px;gap:10px;padding:8px 12px;background:var(--card2);border-bottom:1px solid var(--bdr);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--txt3);border-radius:8px 8px 0 0;}
+.tr-hora{font-size:11px;color:var(--txt3);}
+.tr-tag{display:inline-block;font-size:10.5px;padding:3px 9px;border-radius:99px;font-weight:600;}
+.tag-p{background:rgba(59,130,246,.1);color:#93C5FD;}
+.tag-v{background:rgba(34,197,94,.1);color:#86EFAC;}
+.tag-po{background:rgba(234,179,8,.1);color:#FDE68A;}
+.tag-s{background:rgba(168,85,247,.1);color:#D8B4FE;}
+.tr-accion{font-size:12px;}
+.tr-conf-bar{height:4px;border-radius:99px;overflow:hidden;background:var(--card3);}
+.tr-conf-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--green),var(--green-dk));}
+.tr-detail{display:none;padding:12px;background:var(--card2);border-bottom:1px solid var(--bdr);}
+.tr-detail.open{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.tr-det-box{background:var(--card3);border-radius:7px;padding:10px;}
+.tr-det-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--txt3);margin-bottom:5px;}
+.tr-det-val{font-size:11px;color:var(--txt2);white-space:pre-wrap;word-break:break-all;max-height:80px;overflow-y:auto;}
+.tr-motivo{grid-column:span 2;background:rgba(0,196,106,.05);border:1px solid var(--green-20);border-radius:7px;padding:10px;font-size:11.5px;color:var(--txt2);}
+
+/* AGENTE DETAIL */
+.acd{background:var(--card2);border:1px solid var(--bdr);border-radius:9px;padding:13px;margin-bottom:9px;}
+.acd-hd{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.acd-ic{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.acd-nm{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;}
+.acd-rol{font-size:11px;color:var(--txt2);}
+.acd-badge{margin-left:auto;font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;}
+.ab-ok{background:var(--green-10);color:var(--green);}
+.ab-wait{background:rgba(234,179,8,.1);color:var(--amarillo);}
+.ab-err{background:rgba(239,68,68,.1);color:var(--rojo);}
+.io-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.io-b{background:var(--card3);border:1px solid var(--bdr);border-radius:6px;padding:8px 10px;}
+.io-l{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--txt3);margin-bottom:3px;}
+.io-v{font-size:10.5px;color:var(--txt2);white-space:pre-wrap;word-break:break-word;max-height:90px;overflow-y:auto;line-height:1.5;}
+.dec-box{background:rgba(0,196,106,.05);border:1px solid var(--green-20);border-radius:6px;padding:9px 11px;margin-top:8px;font-size:11.5px;color:var(--txt2);line-height:1.55;}
+
+/* EMPTY */
+.empty{text-align:center;padding:40px;color:var(--txt2);}
+.empty-ic{font-size:28px;margin-bottom:9px;}
+.empty-tit{font-size:13px;font-weight:600;margin-bottom:3px;}
+
+select.fi{appearance:none;cursor:pointer;}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-thumb{background:var(--card3);border-radius:99px;}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<nav>
+  <div class="logo"><div class="logo-dot">m</div>magneto<span>empleos</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab on" onclick="showView('overview',this)">📊 Panel</button>
+    <button class="nav-tab" onclick="showView('agentes',this)">🤖 Agentes</button>
+    <button class="nav-tab" onclick="showView('trazabilidad',this)">🔍 Trazabilidad</button>
+  </div>
+  <div class="nav-right">
+    <button class="theme-btn" id="theme-btn" onclick="toggleTheme()">🌙</button>
+    <div class="usr-chip"><div class="usr-dot"></div><span id="usr-name">Reclutador</span></div>
+    <button class="btn-out" onclick="logout()">Salir</button>
+  </div>
+</nav>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sb-sec">General</div>
+    <div class="sbi on" onclick="showView('overview',this)"><span class="sbi-ic">📊</span>Resumen</div>
+    <div class="sbi" onclick="showView('candidatos',this)"><span class="sbi-ic">👥</span>Candidatos<span class="sbd" id="cand-cnt">0</span></div>
+    <div class="sb-sec">Agentes IA</div>
+    <div class="sbi" onclick="showView('agentes',this)"><span class="sbi-ic">🤖</span>Ver agentes</div>
+    <div class="sbi" onclick="showView('ejecutar',this)"><span class="sbi-ic">▶️</span>Ejecutar flujo</div>
+    <div class="sb-sec">Auditoría</div>
+    <div class="sbi" onclick="showView('trazabilidad',this)"><span class="sbi-ic">🔍</span>Trazabilidad<span class="sbd" id="tr-cnt">0</span></div>
+  </aside>
+
+  <main>
+    <!-- RESUMEN -->
+    <div class="view on" id="view-overview">
+      <div class="ph">
+        <div><div class="ph-tit">Panel de control</div><div class="ph-sub">Sistema de agentes inteligentes para reclutamiento</div></div>
+        <button class="btn btn-g" onclick="loadStats()">↻ Actualizar</button>
+      </div>
+      <div class="stats4">
+        <div class="stat"><div class="stat-n" id="s-cand" style="color:var(--green)">—</div><div class="stat-l">Candidatos</div></div>
+        <div class="stat"><div class="stat-n" id="s-post" style="color:var(--azul)">—</div><div class="stat-l">Postulaciones activas</div></div>
+        <div class="stat"><div class="stat-n" id="s-logs">—</div><div class="stat-l">Decisiones registradas</div></div>
+        <div class="stat"><div class="stat-n" id="s-conf" style="color:var(--verde)">—</div><div class="stat-l">Confianza promedio</div></div>
+      </div>
+      <div class="card">
+        <div class="chd"><div class="ctit"><div class="cdot"></div>Candidatos recientes</div><button class="btn btn-o" onclick="showView('candidatos',null)">Ver todos →</button></div>
+        <div id="cand-recent"><div class="empty"><div class="empty-tit">Cargando...</div></div></div>
+      </div>
+      <div class="card">
+        <div class="chd"><div class="ctit"><div class="cdot"></div>Decisiones recientes de agentes</div><button class="btn btn-o" onclick="showView('trazabilidad',null)">Ver trazabilidad →</button></div>
+        <div id="tr-recent"></div>
+      </div>
+    </div>
+
+    <!-- CANDIDATOS -->
+    <div class="view" id="view-candidatos">
+      <div class="ph">
+        <div><div class="ph-tit">Candidatos</div><div class="ph-sub">Todos los candidatos registrados en el sistema</div></div>
+      </div>
+      <div class="card">
+        <div id="cand-list-full"><div class="empty"><div class="empty-tit">Cargando candidatos...</div></div></div>
+      </div>
+    </div>
+
+    <!-- AGENTES INFO -->
+    <div class="view" id="view-agentes">
+      <div class="ph"><div><div class="ph-tit">Agentes disponibles</div><div class="ph-sub">4 agentes especializados coordinados por LangGraph</div></div></div>
+      <div class="agentes">
+        <div class="ac perfil" onclick="showView('ejecutar',null)">
+          <div class="ac-nom">🧠 Agente de Perfil</div>
+          <div class="ac-desc">Analiza el CV del candidato, calcula un score de 0–100 y detecta gaps que reducen el match con vacantes.</div>
+          <span class="badge b-ok">Listo</span>
+          <div class="ac-arr">↗</div>
+        </div>
+        <div class="ac vacantes" onclick="showView('ejecutar',null)">
+          <div class="ac-nom">🔍 Agente de Vacantes</div>
+          <div class="ac-desc">Evalúa todas las vacantes activas y calcula el porcentaje de compatibilidad con el candidato.</div>
+          <span class="badge b-ok">Listo</span>
+          <div class="ac-arr">↗</div>
+        </div>
+        <div class="ac postulacion" onclick="showView('ejecutar',null)">
+          <div class="ac-nom">📨 Agente de Postulación</div>
+          <div class="ac-desc">Postula automáticamente a vacantes con match ≥ 75% y evita duplicados.</div>
+          <span class="badge b-wait">Requiere perfil</span>
+          <div class="ac-arr">↗</div>
+        </div>
+        <div class="ac seguimiento" onclick="showView('ejecutar',null)">
+          <div class="ac-nom">📊 Agente de Seguimiento</div>
+          <div class="ac-desc">Revisa el estado de postulaciones y genera alertas si llevan más de 5 días sin respuesta.</div>
+          <span class="badge b-wait">Requiere postulación</span>
+          <div class="ac-arr">↗</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="chd"><div class="ctit"><div class="cdot"></div>Flujo de ejecución LangGraph</div></div>
+        <div style="font-size:12px;color:var(--txt2);line-height:1.7">
+          El orquestador ejecuta los 4 agentes en secuencia: <strong style="color:var(--txt)">Perfil → Vacantes → Postulación → Seguimiento</strong>. 
+          Cada agente registra su entrada, salida, decisión y nivel de confianza en la base de trazabilidad, 
+          permitiendo auditar exactamente qué hizo y por qué.
+        </div>
+        <div style="display:flex;justify-content:center;margin-top:16px">
+          <button class="btn btn-g" onclick="showView('ejecutar',null)" style="font-size:13.5px;padding:11px 24px">▶️ Ejecutar flujo →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- EJECUTAR FLUJO -->
+    <div class="view" id="view-ejecutar">
+      <div class="ph"><div><div class="ph-tit">Ejecutar flujo de agentes</div><div class="ph-sub">Selecciona un candidato y ejecuta el pipeline completo</div></div></div>
+
+      <div class="card">
+        <div class="chd"><div class="ctit"><div class="cdot"></div>Candidato a procesar</div></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <select class="fi" id="sel-c" style="flex:1;max-width:320px"><option value="">Cargando...</option></select>
+          <button class="btn btn-o" onclick="loadCandidatos()">🔄</button>
+        </div>
+      </div>
+
+      <div class="lgp">
+        <div class="lghd">
+          <div class="lgt">🔗 Grafo de agentes <span class="lg-badge">LangGraph</span></div>
+          <div style="font-size:11px;color:var(--txt2)" id="lg-st">Esperando ejecución</div>
+        </div>
+        <div class="lg-flow">
+          <div class="lgn" id="n-start"><div class="lgn-ic">🚀</div><div class="lgn-nm">START</div><div class="lgn-st">listo</div></div>
+          <div class="lg-arr">→</div>
+          <div class="lgn clickable" id="n-pf" onclick="scrollToAgent('perfil')"><div class="lgn-ic">🧠</div><div class="lgn-nm">Agente<br>Perfil</div><div class="lgn-st">espera</div></div>
+          <div class="lg-arr">→</div>
+          <div class="lgn clickable" id="n-vac" onclick="scrollToAgent('vacantes')"><div class="lgn-ic">🔍</div><div class="lgn-nm">Agente<br>Vacantes</div><div class="lgn-st">espera</div></div>
+          <div class="lg-arr">→</div>
+          <div class="lgn clickable" id="n-po" onclick="scrollToAgent('postulacion')"><div class="lgn-ic">📨</div><div class="lgn-nm">Agente<br>Postulacion</div><div class="lgn-st">espera</div></div>
+          <div class="lg-arr">→</div>
+          <div class="lgn clickable" id="n-sg" onclick="scrollToAgent('seguimiento')"><div class="lgn-ic">📊</div><div class="lgn-nm">Agente<br>Seguimiento</div><div class="lgn-st">espera</div></div>
+          <div class="lg-arr">→</div>
+          <div class="lgn" id="n-end"><div class="lgn-ic">✅</div><div class="lgn-nm">END</div><div class="lgn-st">pendiente</div></div>
+        </div>
+        <div style="font-size:10px;color:var(--txt3);margin-top:5px">💡 Clic en un nodo para saltar al detalle de ese agente</div>
+        <div id="res-wrap" style="display:none;margin-top:14px">
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
+            <div class="stat"><div class="stat-n" style="color:var(--green);font-size:20px" id="r-sc">—</div><div class="stat-l">Score perfil</div></div>
+            <div class="stat"><div class="stat-n" style="color:var(--azul);font-size:20px" id="r-vac">—</div><div class="stat-l">Vacantes match</div></div>
+            <div class="stat"><div class="stat-n" style="color:var(--morado);font-size:20px" id="r-po">—</div><div class="stat-l">Postulaciones IA</div></div>
+            <div class="stat"><div class="stat-n" style="color:var(--amarillo);font-size:20px" id="r-al">—</div><div class="stat-l">Alertas</div></div>
+          </div>
+        </div>
+      </div>
+
+      <button class="run-btn" id="run-btn" onclick="runFlujo()">🤖 Ejecutar flujo completo</button>
+
+      <!-- Detalle agentes -->
+      <div id="ad-wrap" style="display:none;margin-top:16px">
+        <div class="card">
+          <div class="chd">
+            <div class="ctit"><div class="cdot"></div>¿Qué decidió cada agente?</div>
+            <span style="font-size:11px;color:var(--txt2)" id="log-cnt"></span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px" id="agent-tabs">
+            <button class="btn btn-o on" onclick="switchAgent('perfil',this)" id="atab-perfil">🧠 Perfil</button>
+            <button class="btn btn-o" onclick="switchAgent('vacantes',this)" id="atab-vacantes">🔍 Vacantes</button>
+            <button class="btn btn-o" onclick="switchAgent('postulacion',this)" id="atab-postulacion">📨 Postulación</button>
+            <button class="btn btn-o" onclick="switchAgent('seguimiento',this)" id="atab-seguimiento">📊 Seguimiento</button>
+          </div>
+          <div id="ad-perfil" class="agent-cont"></div>
+          <div id="ad-vacantes" class="agent-cont" style="display:none"></div>
+          <div id="ad-postulacion" class="agent-cont" style="display:none"></div>
+          <div id="ad-seguimiento" class="agent-cont" style="display:none"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRAZABILIDAD -->
+    <div class="view" id="view-trazabilidad">
+      <div class="ph">
+        <div><div class="ph-tit">Trazabilidad de agentes</div><div class="ph-sub">Audita cada decisión — qué hicieron, por qué, y con qué confianza</div></div>
+        <button class="btn btn-g" onclick="loadTrazabilidad()">↻ Actualizar</button>
+      </div>
+      <div class="stats4" style="margin-bottom:18px">
+        <div class="stat"><div class="stat-n" id="t-total">—</div><div class="stat-l">Decisiones</div></div>
+        <div class="stat"><div class="stat-n" style="color:var(--verde)" id="t-conf">—</div><div class="stat-l">Confianza promedio</div></div>
+        <div class="stat"><div class="stat-n" style="color:var(--rojo)" id="t-rev">—</div><div class="stat-l">Requieren revisión</div></div>
+        <div class="stat"><div class="stat-n" id="t-cands">—</div><div class="stat-l">Candidatos procesados</div></div>
+      </div>
+      <div class="tr-filters">
+        <button class="tr-fil on" onclick="filterTr('todos',this)">Todos</button>
+        <button class="tr-fil" onclick="filterTr('AgentePerfil',this)">🧠 Perfil</button>
+        <button class="tr-fil" onclick="filterTr('AgenteVacantes',this)">🔍 Vacantes</button>
+        <button class="tr-fil" onclick="filterTr('AgentePostulacion',this)">📨 Postulación</button>
+        <button class="tr-fil" onclick="filterTr('AgenteSeguimiento',this)">📊 Seguimiento</button>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div class="tr-hdr">
+          <div>Hora</div><div>Agente</div><div>Candidato</div><div>Acción / Decisión</div><div>Confianza</div>
+        </div>
+        <div id="tr-table"><div class="empty"><div class="empty-ic">🔍</div><div class="empty-tit">Sin registros aún</div></div></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+// AUTH
+const auth = JSON.parse(localStorage.getItem('magneto_auth') || 'null');
+if (!auth || auth.rol !== 'reclutador') window.location.href = '/';
+document.getElementById('usr-name').textContent = auth?.nombre || 'Reclutador';
+function logout(){ localStorage.removeItem('magneto_auth'); window.location.href = '/'; }
+
+// VIEWS
+function showView(name, el) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
+  document.querySelectorAll('.sbi,.nav-tab').forEach(s => s.classList.remove('on'));
+  document.getElementById('view-'+name)?.classList.add('on');
+  if (el) el.classList.add('on');
+  if (name === 'trazabilidad') loadTrazabilidad();
+  if (name === 'candidatos') loadCandidatosFull();
+  if (name === 'ejecutar') loadCandidatos();
+}
+
+// ── STATS OVERVIEW ──
+async function loadStats() {
+  try {
+    const [cands, posts, stats, logs] = await Promise.all([
+      fetch('/api/candidatos/').then(r=>r.json()),
+      fetch('/api/postulaciones/').then(r=>r.json()),
+      fetch('/api/trazabilidad/stats').then(r=>r.json()),
+      fetch('/api/trazabilidad/').then(r=>r.json()),
+    ]);
+    document.getElementById('s-cand').textContent = cands.length;
+    document.getElementById('s-post').textContent = posts.length;
+    document.getElementById('s-logs').textContent = stats.total;
+    document.getElementById('s-conf').textContent = stats.total > 0 ? stats.confianza_promedio + '%' : '—';
+    document.getElementById('cand-cnt').textContent = cands.length;
+    document.getElementById('tr-cnt').textContent = stats.total;
+
+    // Recent candidatos
+    const rc = document.getElementById('cand-recent');
+    rc.innerHTML = '<table class="cand-tabla"><thead><tr><th>Nombre</th><th>Cargo</th><th>Habilidades</th><th>Acción</th></tr></thead><tbody>' +
+      cands.slice(0,5).map(c=>`<tr>
+        <td><strong>${c.nombre}</strong><br><span style="font-size:11px;color:var(--txt2)">${c.email}</span></td>
+        <td style="color:var(--txt2)">${c.cargo_deseado||'—'}</td>
+        <td><span style="font-size:11px;color:var(--txt2)">${(c.habilidades||'').split(',').slice(0,3).join(', ')}</span></td>
+        <td><button class="run-chip" onclick="runForCand(${c.id})">▶ Ejecutar</button></td>
+      </tr>`).join('') + '</tbody></table>';
+
+    // Recent logs
+    renderTrRows(logs.slice(0,5), document.getElementById('tr-recent'), true);
+  } catch(e) { console.error(e); }
+}
+
+// ── CANDIDATOS FULL ──
+async function loadCandidatosFull() {
+  try {
+    const cands = await fetch('/api/candidatos/').then(r=>r.json());
+    document.getElementById('cand-list-full').innerHTML =
+      '<table class="cand-tabla"><thead><tr><th>Nombre</th><th>Email</th><th>Cargo</th><th>Habilidades</th><th>Exp.</th><th>Inglés</th><th>Acción</th></tr></thead><tbody>' +
+      cands.map(c=>`<tr>
+        <td><strong>${c.nombre}</strong></td>
+        <td style="color:var(--txt2);font-size:11.5px">${c.email}</td>
+        <td style="color:var(--txt2)">${c.cargo_deseado||'—'}</td>
+        <td><span style="font-size:11px;color:var(--txt2)">${(c.habilidades||'').split(',').slice(0,4).join(', ')}</span></td>
+        <td style="color:var(--txt2)">${c.anios_experiencia||0} años</td>
+        <td style="color:var(--txt2)">${c.nivel_ingles||'—'}</td>
+        <td><button class="run-chip" onclick="runForCand(${c.id})">▶ Flujo</button></td>
+      </tr>`).join('') + '</tbody></table>';
+  } catch {}
+}
+
+function runForCand(id) {
+  showView('ejecutar', null);
+  setTimeout(() => {
+    const sel = document.getElementById('sel-c');
+    sel.value = id;
+    if (!sel.value) loadCandidatos().then(() => { sel.value = id; });
+  }, 300);
+}
+
+// ── FLUJO ──
+async function loadCandidatos() {
+  try {
+    const d = await fetch('/api/candidatos/').then(r=>r.json());
+    document.getElementById('sel-c').innerHTML = d.map(c=>`<option value="${c.id}">${c.nombre} (ID ${c.id})</option>`).join('');
+  } catch { document.getElementById('sel-c').innerHTML = '<option value="1">Demo (ID 1)</option>'; }
+}
+
+const NM = {'analizar_perfil':'n-pf','buscar_vacantes':'n-vac','postular':'n-po','seguimiento':'n-sg'};
+function setN(id, st) {
+  const el = document.getElementById(id); if(!el) return;
+  el.className = 'lgn' + (id!=='n-start'&&id!=='n-end'?' clickable':'') + ' ' + st;
+  const s = el.querySelector('.lgn-st');
+  if(s) s.textContent = {running:'ejecutando',done:'listo ✓',error:'error',stopped:'omitido'}[st] || st;
+}
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+
+async function runFlujo() {
+  const cid = document.getElementById('sel-c').value;
+  if (!cid) { alert('Selecciona un candidato.'); return; }
+  const btn = document.getElementById('run-btn');
+  btn.disabled = true; btn.innerHTML = '⏳ Ejecutando agentes...';
+  document.getElementById('lg-st').textContent = 'Ejecutando...';
+  document.getElementById('res-wrap').style.display = 'none';
+  document.getElementById('ad-wrap').style.display = 'none';
+  ['n-start','n-pf','n-vac','n-po','n-sg','n-end'].forEach(id=>{
+    const el=document.getElementById(id); if(!el) return;
+    el.className='lgn'+(id!=='n-start'&&id!=='n-end'?' clickable':'');
+    const s=el.querySelector('.lgn-st'); if(s) s.textContent='espera';
+  });
+  setN('n-start','done');
+  for (const n of ['n-pf','n-vac','n-po','n-sg']) { setN(n,'running'); await sleep(280); }
+  try {
+    const data = await fetch(`/api/orquestador/${cid}`,{method:'POST'}).then(r=>r.json());
+    ['n-pf','n-vac','n-po','n-sg'].forEach(n=>setN(n,'stopped'));
+    (data.pasos_ejecutados||[]).forEach(p=>{const nid=NM[p];if(nid)setN(nid,(data.errores||[]).some(e=>e.includes(p))?'error':'done');});
+    setN('n-end', data.flujo_completo?'done':'stopped');
+    const r = data.resumen || {};
+    document.getElementById('r-sc').textContent = r.score_perfil??'—';
+    document.getElementById('r-vac').textContent = r.vacantes_compatibles??'—';
+    document.getElementById('r-po').textContent = r.postulaciones_nuevas??'—';
+    document.getElementById('r-al').textContent = r.alertas_seguimiento??'—';
+    document.getElementById('res-wrap').style.display = 'block';
+    document.getElementById('lg-st').textContent = data.flujo_completo ? `✅ Completado en ${data.duracion_ms}ms` : '⚠️ Detenido';
+    await cargarLogsAgentes(cid);
+  } catch(e) {
+    document.getElementById('lg-st').textContent = '❌ ' + e.message;
+    ['n-pf','n-vac','n-po','n-sg'].forEach(n=>setN(n,'error'));
+  }
+  btn.disabled = false; btn.innerHTML = '🔄 Volver a ejecutar';
+  loadStats();
+}
+
+const AMETA = {
+  perfil:      {ic:'🧠',col:'var(--azul)',rol:'Analiza CV, calcula score y detecta gaps',key:'AgentePerfil'},
+  vacantes:    {ic:'🔍',col:'var(--verde)',rol:'Busca vacantes compatibles con el perfil',key:'AgenteVacantes'},
+  postulacion: {ic:'📨',col:'var(--amarillo)',rol:'Postula a vacantes con match ≥ 75%',key:'AgentePostulacion'},
+  seguimiento: {ic:'📊',col:'var(--morado)',rol:'Monitorea postulaciones y genera alertas',key:'AgenteSeguimiento'},
+};
+
+async function cargarLogsAgentes(cid) {
+  try {
+    const logs = await fetch('/api/trazabilidad/').then(r=>r.json());
+    const gl = logs.filter(l=>l.candidato_id==cid).sort((a,b)=>new Date(a.timestamp)-new Date(b.timestamp));
+    document.getElementById('log-cnt').textContent = gl.length + ' decisiones registradas';
+    Object.entries(AMETA).forEach(([key, meta]) => {
+      const cont = document.getElementById('ad-'+key); if(!cont) return;
+      const al = gl.filter(l=>l.agente===meta.key);
+      if (!al.length) { cont.innerHTML=`<div class="empty" style="padding:20px"><div class="empty-ic">${meta.ic}</div><div class="empty-tit">No ejecutado</div></div>`; return; }
+      cont.innerHTML = al.map(l=>{
+        let en={},sa={};try{en=JSON.parse(l.entrada_json||'{}');}catch{}try{sa=JSON.parse(l.salida_json||'{}');}catch{}
+        const eb=l.confianza>=75?'ab-ok':l.confianza>=50?'ab-wait':'ab-err';
+        return `<div class="acd"><div class="acd-hd"><div class="acd-ic" style="background:${meta.col}18">${meta.ic}</div>
+          <div><div class="acd-nm">${l.agente}</div><div class="acd-rol">${meta.rol}</div></div>
+          <span class="acd-badge ${eb}">${l.confianza}% conf.</span></div>
+          <div style="font-size:10.5px;color:var(--txt2);margin-bottom:8px">Acción: <strong style="color:var(--txt)">${l.accion}</strong> · ${l.timestamp}</div>
+          <div class="io-grid"><div class="io-b"><div class="io-l">📥 Entrada</div><div class="io-v">${JSON.stringify(en,null,2)}</div></div>
+          <div class="io-b"><div class="io-l">📤 Salida</div><div class="io-v">${JSON.stringify(sa,null,2)}</div></div></div>
+          <div class="dec-box">🧠 <strong>Decisión:</strong> ${l.motivo||'Sin motivo registrado'}</div></div>`;
+      }).join('');
+    });
+    document.getElementById('ad-wrap').style.display = 'block';
+  } catch(e) { console.error(e); }
+}
+
+function switchAgent(key, el) {
+  document.querySelectorAll('#agent-tabs button').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('.agent-cont').forEach(c=>c.style.display='none');
+  if(el) el.classList.add('on');
+  else document.getElementById('atab-'+key)?.classList.add('on');
+  document.getElementById('ad-'+key).style.display = 'block';
+}
+
+function scrollToAgent(key) {
+  document.getElementById('ad-wrap').style.display = 'block';
+  switchAgent(key, null);
+  setTimeout(()=>document.getElementById('ad-wrap').scrollIntoView({behavior:'smooth',block:'start'}),100);
+}
+
+// ── TRAZABILIDAD ──
+let allLogs = []; let trFilter = 'todos';
+
+async function loadTrazabilidad() {
+  try {
+    const [stats, logs] = await Promise.all([
+      fetch('/api/trazabilidad/stats').then(r=>r.json()),
+      fetch('/api/trazabilidad/').then(r=>r.json()),
+    ]);
+    document.getElementById('t-total').textContent = stats.total;
+    document.getElementById('t-conf').textContent = stats.total > 0 ? stats.confianza_promedio + '%' : '—';
+    document.getElementById('t-rev').textContent = stats.requieren_revision;
+    document.getElementById('t-cands').textContent = stats.candidatos_procesados;
+    document.getElementById('tr-cnt').textContent = stats.total;
+    allLogs = logs;
+    applyTrFilter();
+  } catch(e) { console.error(e); }
+}
+
+function filterTr(f, el) {
+  trFilter = f;
+  document.querySelectorAll('.tr-fil').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  applyTrFilter();
+}
+
+function applyTrFilter() {
+  const filtered = trFilter === 'todos' ? allLogs : allLogs.filter(l=>l.agente===trFilter);
+  renderTrRows(filtered, document.getElementById('tr-table'), false);
+}
+
+const AGENT_TAG = {
+  'AgentePerfil':'tag-p','AgenteVacantes':'tag-v','AgentePostulacion':'tag-po','AgenteSeguimiento':'tag-s'
+};
+
+function renderTrRows(logs, container, mini) {
+  if (!logs.length) { container.innerHTML='<div class="empty"><div class="empty-ic">📭</div><div class="empty-tit">Sin registros</div></div>'; return; }
+  container.innerHTML = logs.map((l,i)=>{
+    const tc = AGENT_TAG[l.agente]||'tag-p';
+    const pct = Math.round(l.confianza);
+    const color = pct>=75?'var(--verde)':pct>=50?'var(--amarillo)':'var(--rojo)';
+    let en={},sa={};try{en=JSON.parse(l.entrada_json||'{}');}catch{}try{sa=JSON.parse(l.salida_json||'{}');}catch{}
+    return `<div>
+      <div class="tr-row" onclick="toggleTrDetail(${i})">
+        <div class="tr-hora">${l.timestamp}</div>
+        <div><span class="tr-tag ${tc}">${l.agente.replace('Agente','')}</span></div>
+        <div style="font-size:11.5px;color:var(--txt2)">${l.candidato_nombre}</div>
+        <div class="tr-accion">${l.accion}<br><span style="font-size:11px;color:var(--txt2)">${(l.motivo||'').substring(0,60)}${(l.motivo||'').length>60?'…':''}</span></div>
+        <div><div style="font-size:11px;font-weight:700;color:${color};margin-bottom:3px">${pct}%</div><div class="tr-conf-bar"><div class="tr-conf-fill" style="width:${pct}%;background:${color}"></div></div></div>
+      </div>
+      <div class="tr-detail" id="tr-d-${i}">
+        <div class="tr-det-box"><div class="tr-det-lbl">📥 Entrada</div><div class="tr-det-val">${JSON.stringify(en,null,2)}</div></div>
+        <div class="tr-det-box"><div class="tr-det-lbl">📤 Salida</div><div class="tr-det-val">${JSON.stringify(sa,null,2)}</div></div>
+        <div class="tr-motivo">🧠 <strong>Decisión:</strong> ${l.motivo||'—'}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleTrDetail(i) {
+  const d = document.getElementById('tr-d-'+i);
+  if (!d) return;
+  d.classList.toggle('open');
+}
+
+// INIT
+loadStats();
+</script>
+</body>
+</html>

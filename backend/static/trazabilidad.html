@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>MagnetoAgent — Trazabilidad Admin</title>
+<script src="/static/theme.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0a;--nav:rgba(10,10,10,.96);
+  --c1:#141414;--c2:#1c1c1c;--c3:#252525;
+  --bdr:rgba(255,255,255,.06);--bdr-s:rgba(255,255,255,.13);
+  --tx:#F0F2F8;--tx2:#888;--tx3:#4a4a4a;
+  --gc:rgba(0,196,106,.025);
+  --G:#00C46A;--Gd:#009E55;--G1:rgba(0,196,106,.1);--G2:rgba(0,196,106,.2);
+  --B:#3B82F6;--B1:rgba(59,130,246,.12);--B2:rgba(59,130,246,.22);
+  --Y:#EAB308;--Y1:rgba(234,179,8,.12);--Y2:rgba(234,179,8,.22);
+  --R:#EF4444;--R1:rgba(239,68,68,.12);--R2:rgba(239,68,68,.22);
+  --P:#A855F7;--P1:rgba(168,85,247,.12);--P2:rgba(168,85,247,.22);
+  --V:#22C55E;
+}
+*{margin:0;padding:0;box-sizing:border-box;transition:background-color .2s,color .2s,border-color .2s;}
+body{background:var(--bg);color:var(--tx);font-family:'DM Sans',sans-serif;min-height:100vh;}
+.gbg{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(var(--gc) 1px,transparent 1px),linear-gradient(90deg,var(--gc) 1px,transparent 1px);
+  background-size:48px 48px;}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:200;height:56px;background:var(--nav);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--bdr);padding:0 32px;display:flex;align-items:center;justify-content:space-between;}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:17px;text-decoration:none;color:var(--tx);display:flex;align-items:center;gap:8px;}
+.lsq{width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,var(--G),var(--Gd));display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;font-weight:800;}
+.logo em{font-style:normal;color:var(--G);}
+.nav-links{display:flex;gap:4px;}
+.nl{font-size:13px;color:var(--tx2);padding:5px 12px;border-radius:7px;cursor:pointer;transition:all .14s;text-decoration:none;border:none;background:none;font-family:'DM Sans',sans-serif;}
+.nl:hover{background:var(--c2);color:var(--tx);}
+.nl.on{background:var(--G1);color:var(--G);font-weight:600;}
+.nav-r{display:flex;align-items:center;gap:8px;}
+.uchip{display:flex;align-items:center;gap:6px;background:var(--c2);border:1px solid var(--bdr-s);border-radius:8px;padding:5px 10px;font-size:12px;color:var(--tx2);}
+.udot{width:6px;height:6px;border-radius:50%;background:var(--G);}
+.obtn{font-size:12px;color:var(--tx2);background:var(--c2);border:1px solid var(--bdr);border-radius:8px;padding:6px 13px;cursor:pointer;transition:all .2s;}
+.obtn:hover{color:var(--tx);border-color:var(--bdr-s);}
+
+/* SHELL */
+.shell{display:grid;grid-template-columns:200px 1fr;min-height:calc(100vh - 56px);position:relative;z-index:1;}
+
+/* SIDEBAR */
+.side{background:var(--c1);border-right:1px solid var(--bdr);padding:16px 8px;display:flex;flex-direction:column;gap:1px;}
+.shd{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--tx3);padding:0 9px;margin:12px 0 3px;}
+.shd:first-child{margin-top:0;}
+.si{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:12.5px;font-weight:500;color:var(--tx2);border:1px solid transparent;transition:all .13s;text-decoration:none;user-select:none;}
+.si:hover{background:var(--c2);color:var(--tx);}
+.si.on{background:var(--G1);color:var(--G);border-color:var(--G2);font-weight:600;}
+.sic{font-size:14px;flex-shrink:0;}
+.sct{margin-left:auto;font-size:10px;font-weight:700;color:var(--tx3);}
+.si.on .sct{color:var(--G);}
+.scard{margin:14px 8px 0;padding:11px 12px;background:var(--c2);border:1px solid var(--bdr);border-radius:10px;}
+.sc-tit{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);margin-bottom:8px;}
+.scr{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.scr:last-child{margin-bottom:0;}
+.sck{font-size:11px;color:var(--tx2);}
+.scv{font-size:12px;font-weight:700;}
+
+/* MAIN */
+.main{padding:24px 28px;overflow-y:auto;}
+.pane{display:none;animation:fup .2s ease;}
+.pane.on{display:block;}
+@keyframes fup{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+
+/* PAGE HEAD */
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px;}
+.ph-t{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;letter-spacing:-.4px;margin-bottom:3px;}
+.ph-s{font-size:12px;color:var(--tx2);}
+.btn{border:none;border-radius:8px;padding:7px 13px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .14s;display:inline-flex;align-items:center;gap:5px;}
+.btn-o{background:var(--c2);color:var(--tx2);border:1px solid var(--bdr-s);}
+.btn-o:hover{color:var(--tx);border-color:rgba(0,196,106,.3);}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px;}
+.stat{background:var(--c1);border:1px solid var(--bdr);border-radius:10px;padding:13px 15px;position:relative;overflow:hidden;}
+.stat::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--sa,var(--G));}
+.stic{font-size:15px;margin-bottom:4px;}
+.stn{font-family:'Syne',sans-serif;font-size:23px;font-weight:800;line-height:1;margin-bottom:2px;}
+.stl{font-size:10.5px;color:var(--tx2);}
+
+/* FLUJO CARD */
+.fc{background:var(--c1);border:1px solid var(--bdr);border-radius:12px;padding:18px 20px;margin-bottom:16px;}
+.fc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
+.fc-ttl{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;display:flex;align-items:center;gap:7px;}
+.fdot{width:7px;height:7px;border-radius:50%;background:var(--G);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.cpills{display:flex;flex-wrap:wrap;gap:5px;}
+.cpill{background:var(--c2);border:1px solid var(--bdr-s);border-radius:8px;padding:4px 11px;font-size:11.5px;font-weight:600;color:var(--tx2);cursor:pointer;transition:all .13s;}
+.cpill:hover{color:var(--tx);}
+.cpill.on{background:var(--G1);border-color:var(--G2);color:var(--G);}
+
+/* LANGGRAPH */
+.lg{display:flex;gap:26px;align-items:flex-start;}
+.lg-left{display:flex;flex-direction:column;align-items:center;flex-shrink:0;width:112px;}
+.nd{display:flex;flex-direction:column;align-items:center;gap:4px;width:104px;padding:9px 6px;
+  border-radius:9px;border:1.5px solid var(--bdr-s);background:var(--c2);transition:all .3s;}
+.nd.lit{border-color:var(--nc,var(--G));background:rgba(var(--nr,0,196,106),.09);}
+.nd.dim{opacity:.28;}
+.nd-ic{font-size:16px;}
+.nd-nm{font-size:9px;font-weight:700;color:var(--tx2);text-align:center;line-height:1.3;}
+.nd.lit .nd-nm{color:var(--nc,var(--G));}
+.nd-cf{font-size:8.5px;color:var(--tx3);}
+.nd.lit .nd-cf{color:var(--nc,var(--G));opacity:.8;}
+.nd-cl{font-size:8px;font-weight:700;padding:2px 6px;border-radius:99px;margin-top:1px;}
+.co{background:rgba(34,197,94,.14);color:#22C55E;}
+.ca{background:rgba(234,179,8,.14);color:#EAB308;}
+.cr{background:rgba(239,68,68,.14);color:#EF4444;}
+.cp{background:var(--c3);color:var(--tx3);}
+.vc{width:2px;height:18px;background:var(--bdr-s);margin:0 auto;transition:background .35s;}
+.vc.lit{background:var(--G);}
+.par{display:flex;gap:8px;position:relative;}
+.par::before{content:'';position:absolute;top:0;left:calc(50% - 56px);right:calc(50% - 56px);height:2px;background:var(--bdr-s);}
+.diam{width:48px;height:48px;background:var(--c2);border:1.5px solid var(--bdr-s);
+  clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);
+  display:flex;align-items:center;justify-content:center;transition:all .3s;}
+.diam.lit{border-color:var(--G);background:var(--G1);}
+.fork{display:flex;gap:12px;position:relative;padding-top:16px;}
+.fork::before{content:'';position:absolute;top:0;left:10px;right:10px;height:2px;background:var(--bdr-s);}
+.fcol{display:flex;flex-direction:column;align-items:center;}
+.fvc{width:2px;height:14px;background:var(--bdr-s);margin:0 auto;}
+.flbl{font-size:8.5px;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;}
+
+/* Detail panel */
+.lg-det{flex:1;display:flex;flex-direction:column;gap:7px;}
+.dh{font-size:9.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--tx3);margin-bottom:5px;}
+.ds{background:var(--c2);border:1px solid var(--bdr);border-radius:8px;padding:10px 12px;
+  border-left:3px solid var(--bdr-s);transition:border-left-color .3s;}
+.ds.lit{border-left-color:var(--sc,var(--G));}
+.ds-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px;}
+.ds-nm{font-size:12px;font-weight:700;}
+.ds-cf{font-size:11px;font-weight:700;font-family:'JetBrains Mono',monospace;}
+.ds-sb{font-size:11px;color:var(--tx2);line-height:1.4;}
+
+/* TABLA */
+.fil{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:12px;}
+.fsel{background:var(--c2);border:1px solid var(--bdr-s);border-radius:8px;padding:6px 11px;
+  color:var(--tx);font-family:'DM Sans',sans-serif;font-size:12px;outline:none;cursor:pointer;}
+.fsel:focus{border-color:var(--G);}
+.fp{background:var(--c2);border:1px solid var(--bdr-s);border-radius:99px;padding:4px 11px;
+  font-size:11px;font-weight:600;color:var(--tx2);cursor:pointer;transition:all .13s;}
+.fp:hover,.fp.on{background:var(--G1);border-color:var(--G2);color:var(--G);}
+
+.tw{background:var(--c1);border:1px solid var(--bdr);border-radius:10px;overflow:hidden;}
+.th{display:grid;grid-template-columns:66px 115px 120px 1fr 96px 84px;gap:8px;
+  padding:9px 16px;background:var(--c2);
+  font-size:9px;color:var(--tx3);text-transform:uppercase;letter-spacing:.07em;font-weight:600;}
+.tr{border-bottom:1px solid var(--bdr);transition:background .12s;}
+.tr:last-child{border-bottom:none;}
+.tr:hover{background:rgba(255,255,255,.015);}
+.trc{display:grid;grid-template-columns:66px 115px 120px 1fr 96px 84px;gap:8px;
+  padding:12px 16px;align-items:center;cursor:pointer;}
+.thora{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--tx3);}
+.ap{display:inline-block;font-size:10.5px;padding:3px 8px;border-radius:99px;font-weight:600;}
+.ap-pf {background:var(--B1);color:#93C5FD;border:1px solid var(--B2);}
+.ap-vc {background:var(--G1);color:#6EE7A0;border:1px solid var(--G2);}
+.ap-po {background:var(--Y1);color:#FDE68A;border:1px solid var(--Y2);}
+.ap-sg {background:var(--P1);color:#D8B4FE;border:1px solid var(--P2);}
+.ap-oq {background:var(--c3);color:var(--tx2);border:1px solid var(--bdr-s);}
+.tcand{font-size:11.5px;color:var(--tx2);}
+.tact{font-size:11.5px;color:var(--tx);line-height:1.4;}
+.cal{font-size:10px;padding:3px 8px;border-radius:99px;font-weight:600;}
+.cal-o{background:rgba(34,197,94,.12);color:#22C55E;border:1px solid rgba(34,197,94,.2);}
+.cal-a{background:rgba(234,179,8,.12);color:#EAB308;border:1px solid rgba(234,179,8,.2);}
+.cal-r{background:rgba(239,68,68,.12);color:#EF4444;border:1px solid rgba(239,68,68,.2);}
+.cbr{display:flex;align-items:center;gap:5px;}
+.cb{flex:1;height:3px;background:var(--c3);border-radius:99px;overflow:hidden;max-width:50px;}
+.cbf{height:100%;border-radius:99px;}
+.cn{font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:600;}
+
+/* EXPANDIBLE */
+.rd{display:none;padding:0 16px 16px;animation:df .17s ease;}
+.rd.open{display:block;}
+@keyframes df{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.rsep{height:1px;background:var(--bdr);margin-bottom:12px;}
+.rg{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:9px;}
+.rb{background:var(--c3);border:1px solid var(--bdr);border-radius:8px;padding:11px 13px;}
+.rl{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--tx3);margin-bottom:5px;}
+.rv{font-size:11.5px;color:var(--tx2);line-height:1.6;}
+.rcode{font-family:'JetBrains Mono',monospace;font-size:10px;white-space:pre-wrap;color:var(--tx2);line-height:1.5;max-height:110px;overflow-y:auto;}
+.rmot{background:var(--c3);border-radius:8px;padding:11px 14px;margin-bottom:9px;}
+.rmot p,.reval p{font-size:11.5px;color:var(--tx2);line-height:1.7;}
+.reval{background:var(--c3);border-radius:8px;padding:11px 14px;border-left:3px solid;}
+
+/* BADGE DE PATRONES */
+.patterns-bar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px;}
+.pat-badge{background:var(--c2);border:1px solid var(--bdr-s);border-radius:99px;
+  padding:4px 12px;font-size:10.5px;font-weight:600;color:var(--tx2);display:flex;align-items:center;gap:5px;}
+.pat-badge span{color:var(--G);}
+
+/* EMPTY */
+.empty{text-align:center;padding:40px;color:var(--tx2);}
+.empty-ic{font-size:28px;margin-bottom:8px;}
+.empty-tit{font-size:13px;font-weight:600;color:var(--tx);margin-bottom:3px;}
+.empty-sub{font-size:11.5px;}
+
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-thumb{background:var(--c3);border-radius:99px;}
+</style>
+</head>
+<body>
+<div class="gbg"></div>
+
+<nav>
+  <a class="logo" href="/dashboard">
+    <div class="lsq">m</div>magneto<em>agent</em>
+  </a>
+  <div class="nav-links">
+    <a href="/dashboard" class="nl">Dashboard</a>
+    <a href="/trazabilidad" class="nl on">Trazabilidad</a>
+  </div>
+  <div class="nav-r">
+    <div class="uchip"><div class="udot"></div><span id="usr-name">Admin</span></div>
+    <button class="obtn" onclick="logout()">Cerrar sesión</button>
+  </div>
+</nav>
+
+<div class="shell">
+  <!-- SIDEBAR -->
+  <aside class="side">
+    <div class="shd">Vistas</div>
+    <div class="si on" id="si-flujo" onclick="showPane('flujo',this)">
+      <span class="sic">🔀</span>Flujo LangGraph<span class="sct" id="sct-c">—</span>
+    </div>
+    <div class="si" id="si-tabla" onclick="showPane('tabla',this)">
+      <span class="sic">📋</span>Decisiones<span class="sct" id="sct-t">—</span>
+    </div>
+
+    <div class="shd">Por agente</div>
+    <div class="si" onclick="sideFilter('AgentePerfil',this)">
+      <span class="sic" style="color:#93C5FD">🧠</span>Perfil<span class="sct" id="sct-pf">—</span>
+    </div>
+    <div class="si" onclick="sideFilter('AgenteVacantes',this)">
+      <span class="sic" style="color:#6EE7A0">🔍</span>Vacantes<span class="sct" id="sct-vc">—</span>
+    </div>
+    <div class="si" onclick="sideFilter('AgentePostulacion',this)">
+      <span class="sic" style="color:#FDE68A">📨</span>Postulación<span class="sct" id="sct-po">—</span>
+    </div>
+    <div class="si" onclick="sideFilter('AgenteSeguimiento',this)">
+      <span class="sic" style="color:#D8B4FE">📊</span>Seguimiento<span class="sct" id="sct-sg">—</span>
+    </div>
+    <div class="si" onclick="sideFilter('Orquestador-LangGraph',this)">
+      <span class="sic">⚙️</span>Orquestador<span class="sct" id="sct-oq">—</span>
+    </div>
+
+    <div class="scard">
+      <div class="sc-tit">Resumen</div>
+      <div class="scr"><span class="sck">Confianza prom.</span><span class="scv" style="color:var(--G)" id="sc-cf">—</span></div>
+      <div class="scr"><span class="sck">Requieren revisión</span><span class="scv" style="color:var(--R)" id="sc-rv">—</span></div>
+      <div class="scr"><span class="sck">Óptimas</span><span class="scv" style="color:var(--V)" id="sc-op">—</span></div>
+      <div class="scr"><span class="sck">Candidatos</span><span class="scv" style="color:var(--B)" id="sc-ca">—</span></div>
+    </div>
+
+    <div style="margin-top:auto;padding-top:12px;">
+      <div class="si" onclick="logout()"><span class="sic">🚪</span>Salir</div>
+    </div>
+  </aside>
+
+  <!-- CONTENT -->
+  <div class="main">
+
+    <!-- ═══ PANE FLUJO ═══ -->
+    <div class="pane on" id="pane-flujo">
+      <div class="ph">
+        <div>
+          <div class="ph-t">Flujo de ejecución — Admin</div>
+          <div class="ph-s">Trazabilidad LangGraph por candidato · Panel de reclutador</div>
+        </div>
+        <button class="btn btn-o" onclick="cargarTodo()">↻ Actualizar</button>
+      </div>
+
+      <!-- Patrones implementados -->
+      <div class="patterns-bar">
+        <div class="pat-badge">🏛️ <span>Repository</span> Pattern</div>
+        <div class="pat-badge">🔀 <span>Strategy</span> Pattern</div>
+        <div class="pat-badge">📡 <span>Observer</span> Pattern</div>
+        <div class="pat-badge">🏭 <span>Factory</span> Method</div>
+        <div class="pat-badge">📐 <span>SOLID</span> · SRP · OCP · DIP</div>
+      </div>
+
+      <div class="stats">
+        <div class="stat" style="--sa:var(--G)">
+          <div class="stic">📊</div><div class="stn" id="st-tot">—</div>
+          <div class="stl">Decisiones registradas</div>
+        </div>
+        <div class="stat" style="--sa:var(--V)">
+          <div class="stic">⚡</div><div class="stn" style="color:var(--V)" id="st-cf">—</div>
+          <div class="stl">Confianza promedio</div>
+        </div>
+        <div class="stat" style="--sa:var(--R)">
+          <div class="stic">⚠️</div><div class="stn" style="color:var(--R)" id="st-rv">—</div>
+          <div class="stl">Requieren revisión</div>
+        </div>
+        <div class="stat" style="--sa:var(--B)">
+          <div class="stic">👤</div><div class="stn" style="color:var(--B)" id="st-ca">—</div>
+          <div class="stl">Candidatos procesados</div>
+        </div>
+      </div>
+
+      <div class="fc">
+        <div class="fc-top">
+          <div class="fc-ttl"><div class="fdot"></div>Grafo LangGraph — Graph-based Agents</div>
+          <div class="cpills" id="cpills"></div>
+        </div>
+        <div id="flujo-body">
+          <div class="empty">
+            <div class="empty-ic">🤖</div>
+            <div class="empty-tit">Sin datos de ejecución</div>
+            <div class="empty-sub">Los candidatos deben ejecutar el flujo desde su perfil para verse aquí.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PANE TABLA ═══ -->
+    <div class="pane" id="pane-tabla">
+      <div class="ph">
+        <div>
+          <div class="ph-t">Registro de decisiones</div>
+          <div class="ph-s">Todas las acciones de todos los agentes · Vista admin</div>
+        </div>
+        <button class="btn btn-o" onclick="cargarTodo()">↻ Actualizar</button>
+      </div>
+
+      <div class="fil">
+        <select class="fsel" id="fil-ag" onchange="renderTabla()">
+          <option value="">Todos los agentes</option>
+          <option value="AgentePerfil">Agente de Perfil</option>
+          <option value="AgenteVacantes">Agente de Vacantes</option>
+          <option value="AgentePostulacion">Agente de Postulación</option>
+          <option value="AgenteSeguimiento">Agente de Seguimiento</option>
+          <option value="Orquestador-LangGraph">Orquestador</option>
+        </select>
+        <select class="fsel" id="fil-cd" onchange="renderTabla()">
+          <option value="">Todos los candidatos</option>
+        </select>
+        <button class="fp on" onclick="fCal('',this)">Todas</button>
+        <button class="fp" onclick="fCal('Óptima',this)">✅ Óptimas</button>
+        <button class="fp" onclick="fCal('Aceptable',this)">⚡ Aceptables</button>
+        <button class="fp" onclick="fCal('Revisar',this)">⚠️ Revisar</button>
+      </div>
+
+      <div class="tw">
+        <div class="th">
+          <div>Hora</div><div>Agente</div><div>Candidato</div>
+          <div>Decisión</div><div>Calidad</div><div>Confianza</div>
+        </div>
+        <div id="tbl-body">
+          <div class="empty"><div class="empty-ic">⏳</div><div class="empty-tit">Cargando...</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* AUTH — solo reclutador accede a trazabilidad */
+const auth = JSON.parse(localStorage.getItem('magneto_auth')||'null');
+if (!auth || auth.rol !== 'reclutador') { window.location.href='/'; }
+document.getElementById('usr-name').textContent = auth?.nombre || 'Admin';
+function logout(){ localStorage.removeItem('magneto_auth'); window.location.href='/'; }
+
+/* PANES */
+function showPane(n, el) {
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('on'));
+  document.getElementById('pane-'+n)?.classList.add('on');
+  ['si-flujo','si-tabla'].forEach(id=>document.getElementById(id)?.classList.remove('on'));
+  document.getElementById('si-'+n)?.classList.add('on');
+  if(n==='tabla') renderTabla();
+}
+
+/* DATA */
+let allLogs=[], allCands=[], activeCand=null, calFil='';
+
+const AG_LBL={AgentePerfil:'Perfil',AgenteVacantes:'Vacantes',AgentePostulacion:'Postulación',AgenteSeguimiento:'Seguimiento','Orquestador-LangGraph':'Orquestador'};
+const AG_CLS={AgentePerfil:'ap-pf',AgenteVacantes:'ap-vc',AgentePostulacion:'ap-po',AgenteSeguimiento:'ap-sg','Orquestador-LangGraph':'ap-oq'};
+const AG_COL={AgentePerfil:'#93C5FD',AgenteVacantes:'#6EE7A0',AgentePostulacion:'#FDE68A',AgenteSeguimiento:'#D8B4FE','Orquestador-LangGraph':'#9CA3AF'};
+const AG_RGB={AgentePerfil:'59,130,246',AgenteVacantes:'34,197,94',AgentePostulacion:'234,179,8',AgenteSeguimiento:'168,85,247','Orquestador-LangGraph':'156,163,175'};
+
+function toCal(c){ return c>=80?'Óptima':c>=65?'Aceptable':'Revisar'; }
+function cCol(c){ return c>=80?'var(--V)':c>=65?'var(--Y)':'var(--R)'; }
+function calCls(cal){ return cal==='Óptima'?'cal-o':cal==='Aceptable'?'cal-a':'cal-r'; }
+function ndCls(cal){ return cal==='Óptima'?'co':cal==='Aceptable'?'ca':'cr'; }
+function fmtJ(s){ try{return JSON.stringify(JSON.parse(s),null,2);}catch{return s||'—';} }
+
+/* FLUJO */
+function mkNode(ag, icon, lbl, logsC) {
+  const log=logsC.filter(l=>l.agente===ag).pop()||null;
+  const ex=!!log, cal=log?toCal(log.confianza):null;
+  const nc=AG_COL[ag]||'var(--G)', nr=AG_RGB[ag]||'0,196,106';
+  return `<div class="nd ${ex?'lit':'dim'}" style="--nc:${nc};--nr:${nr}">
+    <div class="nd-ic">${icon}</div><div class="nd-nm">${lbl}</div>
+    ${ex?`<div class="nd-cf">${log.confianza}% conf.</div>`:''}
+    <span class="nd-cl ${cal?ndCls(cal):'cp'}">${cal||'Pendiente'}</span>
+  </div>`;
+}
+function vc(l){ return `<div class="vc ${l?'lit':''}"></div>`; }
+
+function renderFlujo(cid) {
+  const lC=allLogs.filter(l=>l.candidato_id===cid);
+  const al=ag=>lC.filter(l=>l.agente===ag).pop()||null;
+  const ex=ag=>!!al(ag);
+  const pfEx=ex('AgentePerfil'),vEx=ex('AgenteVacantes'),tEx=pfEx||vEx,cEx=tEx,poEx=ex('AgentePostulacion'),sgEx=ex('AgenteSeguimiento');
+  const stEx=lC.length>0;
+
+  function ds(ag,icon,lbl){
+    const log=al(ag),exs=!!log,nc=AG_COL[ag]||'var(--G)';
+    return `<div class="ds ${exs?'lit':''}" style="--sc:${nc}">
+      <div class="ds-top">
+        <span class="ds-nm">${icon} ${lbl}</span>
+        ${exs?`<span class="ds-cf" style="color:${cCol(log.confianza)}">${log.confianza}%</span>`
+             :`<span style="font-size:10px;color:var(--tx3)">pendiente</span>`}
+      </div>
+      <div class="ds-sb">${exs?(log.motivo||log.accion||'—').substring(0,100)+'…':'Sin ejecutar aún'}</div>
+    </div>`;
+  }
+
+  document.getElementById('flujo-body').innerHTML=`
+    <div class="lg">
+      <div class="lg-left">
+        <div class="nd ${stEx?'lit':'dim'}" style="--nc:var(--G);--nr:0,196,106">
+          <div class="nd-ic">🗄️</div><div class="nd-nm">State</div>
+          <span class="nd-cl ${stEx?'co':'cp'}">${stEx?'Activo':'Pendiente'}</span>
+        </div>
+        ${vc(pfEx||vEx)}
+        <div class="par">
+          <div style="display:flex;flex-direction:column;align-items:center">${vc(pfEx)}${mkNode('AgentePerfil','🤖','Ag. Perfil',lC)}</div>
+          <div style="display:flex;flex-direction:column;align-items:center">${vc(vEx)}${mkNode('AgenteVacantes','🤖','Ag. Vacantes',lC)}</div>
+        </div>
+        ${vc(tEx)}
+        <div class="nd ${tEx?'lit':'dim'}" style="--nc:#94a3b8;--nr:148,163,184">
+          <div class="nd-ic">🔧</div><div class="nd-nm">Tool Node</div>
+          <span class="nd-cl ${tEx?'co':'cp'}">${tEx?'Ejecutado':'Pendiente'}</span>
+        </div>
+        ${vc(cEx)}
+        <div class="diam ${cEx?'lit':''}"><span style="font-size:14px">◇</span></div>
+        <div class="fork">
+          <div class="fcol"><div class="fvc"></div><div class="flbl">retry</div>${mkNode('AgentePostulacion','🔄','Postulación',lC)}</div>
+          <div class="fcol"><div class="fvc"></div><div class="flbl">done</div>
+            <div class="nd ${sgEx?'lit':'dim'}" style="--nc:var(--V);--nr:34,197,94">
+              <div class="nd-ic">✅</div><div class="nd-nm">End</div>
+              <span class="nd-cl ${sgEx?'co':'cp'}">${sgEx?'Listo':'Pendiente'}</span>
+            </div>
+          </div>
+        </div>
+        ${vc(sgEx)}
+        ${mkNode('AgenteSeguimiento','🔁','Seguimiento',lC)}
+      </div>
+      <div class="lg-det">
+        <div class="dh">Detalle de ejecución · Factory Method crea cada agente</div>
+        ${ds('AgentePerfil','🧠','Agente de Perfil')}
+        ${ds('AgenteVacantes','🔍','Agente de Vacantes')}
+        ${ds('AgentePostulacion','📨','Agente de Postulación')}
+        ${ds('AgenteSeguimiento','📊','Agente de Seguimiento')}
+      </div>
+    </div>`;
+}
+
+function renderPills() {
+  const el=document.getElementById('cpills');
+  const ids=[...new Set(allLogs.map(l=>l.candidato_id).filter(Boolean))];
+  if(!ids.length){el.innerHTML='';return;}
+  el.innerHTML=ids.map(id=>{
+    const nm=allCands.find(c=>c.id===id)?.nombre||`Candidato ${id}`;
+    return `<button class="cpill ${id===activeCand?'on':''}" onclick="selC(${id})">${nm}</button>`;
+  }).join('');
+  if(!activeCand&&ids.length) selC(ids[0]);
+}
+function selC(id){activeCand=id;renderPills();renderFlujo(id);}
+
+/* TABLA */
+function fCal(cal,el){
+  calFil=cal;
+  document.querySelectorAll('.fp').forEach(p=>p.classList.remove('on'));
+  el.classList.add('on');
+  renderTabla();
+}
+function sideFilter(ag,el){
+  document.querySelectorAll('.si').forEach(s=>s.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('si-tabla').classList.add('on');
+  document.getElementById('fil-ag').value=ag;
+  showPane('tabla',null);
+  document.getElementById('si-flujo').classList.remove('on');
+  renderTabla();
+}
+function renderTabla(){
+  const ag=document.getElementById('fil-ag').value;
+  const cd=document.getElementById('fil-cd').value;
+  let list=[...allLogs];
+  if(ag) list=list.filter(l=>l.agente===ag);
+  if(cd) list=list.filter(l=>l.candidato_id===parseInt(cd));
+  if(calFil) list=list.filter(l=>l.calidad===calFil);
+
+  const el=document.getElementById('tbl-body');
+  if(!list.length){
+    el.innerHTML='<div class="empty"><div class="empty-ic">🔍</div><div class="empty-tit">Sin resultados</div><div class="empty-sub">Ajusta los filtros.</div></div>';
+    return;
+  }
+  el.innerHTML=list.map((l,i)=>{
+    const cc=cCol(l.confianza);
+    return `<div class="tr" id="tr-${i}">
+      <div class="trc" onclick="toggleR(${i})">
+        <div class="thora">${l.timestamp||'—'}</div>
+        <div><span class="ap ${AG_CLS[l.agente]||'ap-oq'}">${AG_LBL[l.agente]||l.agente}</span></div>
+        <div class="tcand">${l.candidato_nombre||'—'}</div>
+        <div class="tact">${(l.motivo||l.accion||'—').substring(0,80)+(((l.motivo||l.accion||'').length>80)?'…':'')}</div>
+        <div><span class="cal ${calCls(l.calidad)}">${l.calidad}</span></div>
+        <div class="cbr">
+          <div class="cb"><div class="cbf" style="width:${l.confianza}%;background:${cc}"></div></div>
+          <span class="cn" style="color:${cc}">${l.confianza}%</span>
+        </div>
+      </div>
+      <div class="rd" id="rd-${i}">
+        <div class="rsep"></div>
+        <div class="rg">
+          <div class="rb">
+            <div class="rl">Confianza</div>
+            <div style="display:flex;align-items:center;gap:10px;margin-top:5px">
+              <div class="cb" style="max-width:90px;height:5px"><div class="cbf" style="width:${l.confianza}%;background:${cc};height:5px"></div></div>
+              <span style="font-family:'Syne',sans-serif;font-size:17px;font-weight:800;color:${cc}">${l.confianza}%</span>
+            </div>
+          </div>
+          <div class="rb"><div class="rl">Acción ejecutada</div><div class="rv">${l.accion||'—'}</div></div>
+        </div>
+        <div class="rg">
+          <div class="rb"><div class="rl">Datos de entrada</div><div class="rcode">${fmtJ(l.entrada_json)}</div></div>
+          <div class="rb"><div class="rl">Salida producida</div><div class="rcode">${fmtJ(l.salida_json)}</div></div>
+        </div>
+        <div class="rmot" style="border-left:3px solid ${AG_COL[l.agente]||'var(--G)'}">
+          <div class="rl" style="margin-bottom:6px">¿Por qué tomó esta decisión? · <span style="color:var(--G);font-style:normal">Strategy Pattern</span></div>
+          <p>${l.motivo||'—'}</p>
+        </div>
+        <div class="reval" style="border-left-color:${cc}">
+          <div class="rl" style="margin-bottom:6px">Evaluación de calidad</div>
+          <p>${l.evaluacion||'—'}</p>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function toggleR(i){document.getElementById(`rd-${i}`)?.classList.toggle('open');}
+
+/* CARGAR TODO */
+async function cargarTodo(){
+  try{
+    const [logs,stats,cands]=await Promise.all([
+      fetch('/api/trazabilidad/').then(r=>r.json()),
+      fetch('/api/trazabilidad/stats').then(r=>r.json()),
+      fetch('/api/candidatos/').then(r=>r.json()),
+    ]);
+    allCands=cands;
+    allLogs=logs.map(l=>({...l,calidad:toCal(l.confianza)}));
+
+    document.getElementById('st-tot').textContent=stats.total;
+    document.getElementById('st-cf').textContent=stats.total>0?stats.confianza_promedio+'%':'—';
+    document.getElementById('st-rv').textContent=stats.requieren_revision;
+    document.getElementById('st-ca').textContent=stats.candidatos_procesados;
+    document.getElementById('sct-t').textContent=stats.total;
+    document.getElementById('sct-c').textContent=stats.candidatos_procesados;
+    document.getElementById('sc-cf').textContent=stats.total>0?stats.confianza_promedio+'%':'—';
+    document.getElementById('sc-rv').textContent=stats.requieren_revision;
+    document.getElementById('sc-op').textContent=allLogs.filter(l=>l.calidad==='Óptima').length;
+    document.getElementById('sc-ca').textContent=stats.candidatos_procesados;
+
+    const ags=[['AgentePerfil','sct-pf'],['AgenteVacantes','sct-vc'],['AgentePostulacion','sct-po'],['AgenteSeguimiento','sct-sg'],['Orquestador-LangGraph','sct-oq']];
+    ags.forEach(([a,id])=>{ document.getElementById(id).textContent=allLogs.filter(l=>l.agente===a).length; });
+
+    const sel=document.getElementById('fil-cd');
+    sel.innerHTML='<option value="">Todos los candidatos</option>';
+    cands.forEach(c=>{ sel.innerHTML+=`<option value="${c.id}">${c.nombre}</option>`; });
+
+    renderPills();
+    renderTabla();
+  }catch(e){
+    console.error(e);
+    document.getElementById('tbl-body').innerHTML=
+      '<div class="empty"><div class="empty-ic">❌</div><div class="empty-tit">Error al cargar</div><div class="empty-sub">Verifica que el servidor esté activo.</div></div>';
+  }
+}
+cargarTodo();
+</script>
+</body>
+</html>

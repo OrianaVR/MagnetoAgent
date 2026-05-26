@@ -1,0 +1,4 @@
+"__pycache__/" 
+"*.pyc" 
+"magneto_agent.db" 
+".env" 
